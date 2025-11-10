@@ -4,7 +4,7 @@ const { writeReport, writeLog } = require("./report");
 const { defDir, documentsDir } = require("../config");
 
 // ======================================================
-// 1. ДОПОМІЖНІ ФУНКЦІЇ (вони залишаються без змін)
+// 1. ДОПОМІЖНІ ФУНКЦІЇ
 // ======================================================
 
 /**
@@ -113,10 +113,6 @@ function printShortReplacementReport(replacementDataProccess) {
 // 2. ФУНКЦІЯ ЗВИЧАЙНОЇ ЗАМІНИ (v3.0.0)
 // ======================================================
 
-/**
- * Адаптована функція textReplacement (v3.0.0)
- * (Ця функція залишається без змін)
- */
 async function textReplacement(
   searchQuery,
   replacementQuery,
@@ -124,7 +120,6 @@ async function textReplacement(
   caseSensitive,
   callback
 ) {
-  // ... (весь ваш код для textReplacement залишається тут, як і раніше) ...
   if (!fs.existsSync(documentsDir)) {
     fs.mkdirSync(documentsDir, { recursive: true });
     writeLog(`Створено папку /data: ${documentsDir}`);
@@ -219,8 +214,8 @@ async function textReplacement(
           let regex;
           if (method === "1") {
             // "symbol"
-            const flags = caseSensitive ? "g" : "gi"; // <-- ДОДАЙТЕ ЦЕ
-            regex = new RegExp(escapeRegex(searchTerm), flags); // <-- ЗМІНІТЬ ЦЕ
+            const flags = caseSensitive ? "g" : "gi";
+            regex = new RegExp(escapeRegex(searchTerm), flags);
           } else {
             const flags = caseSensitive ? "g" : "gi";
             regex = new RegExp(
@@ -232,9 +227,9 @@ async function textReplacement(
           if (matches) {
             let countMatches = matches.length;
             if (method === "1") {
-              newLine = newLine.replace(regex, replacement); // Проста заміна для символів
+              newLine = newLine.replace(regex, replacement);
             } else {
-              newLine = newLine.replace(regex, `$1${replacement}`); // Заміна зі збереженням $1 для слів
+              newLine = newLine.replace(regex, `$1${replacement}`);
             }
             lineReplacementInfo[searchTerm] =
               (lineReplacementInfo[searchTerm] || 0) + countMatches;
@@ -294,11 +289,10 @@ async function textReplacement(
 }
 
 // ======================================================
-// 3. НОВА ФУНКЦІЯ (ЗАМІНА ЗА ШАБЛОНОМ v4.0.0)
+// 3. ФУНКЦІЯ (ЗАМІНА ЗА ШАБЛОНОМ v4.0.0)
 // ======================================================
 
 /**
- * НОВА ФУНКЦІЯ:
  * Виконує заміну на основі масиву правил, згенерованих `templates.js`.
  * @param {Array} rules - Масив об'єктів ( { findRegex, replaceString } )
  * @param {Function} callback - Функція, яку потрібно викликати після завершення
@@ -332,9 +326,7 @@ async function replaceByRules(rules, callback) {
 
         // Застосовуємо КОЖНЕ правило до ЦЬОГО рядка
         for (const rule of rules) {
-          // .test() перевіряє, чи є збіг
           if (rule.findRegex.test(newLine)) {
-            // .replace() виконує заміну
             newLine = newLine.replace(rule.findRegex, rule.replaceString);
             lineModifiedInThisPass = true;
           }
@@ -343,7 +335,7 @@ async function replaceByRules(rules, callback) {
         // Якщо рядок змінився, оновлюємо його в масиві
         if (lineModifiedInThisPass) {
           lines[i] = newLine;
-          fileModified = true; // Позначаємо, що весь файл змінився
+          fileModified = true;
         }
       }
 
@@ -371,7 +363,7 @@ async function replaceByRules(rules, callback) {
     `Заміна за шаблоном завершена. Оновлено файлів: ${filesModifiedCount}`
   );
 
-  callback(); // Повернення до головного меню
+  callback();
 }
 
 // ======================================================
@@ -380,5 +372,5 @@ async function replaceByRules(rules, callback) {
 
 module.exports = {
   textReplacement,
-  replaceByRules, // <-- Додаємо нову функцію до експорту
+  replaceByRules,
 };

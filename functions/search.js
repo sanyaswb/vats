@@ -7,8 +7,8 @@ const {
   isValidSearchInput,
   hasSearchResults,
 } = require("./check");
-const { defDir } = require("../config"); // <-- Імпортуємо правильний шлях
-const { getUserInput } = require("./io"); // <-- Потрібен для запиту "Продовжити"
+const { defDir } = require("../config");
+const { getUserInput } = require("./io");
 
 // ======================================================
 // 1. ДОПОМІЖНІ ФУНКЦІЇ (перенесено з index.js)
@@ -23,15 +23,14 @@ function escapeRegex(str) {
 
 /**
  * Обробляє один файл і повертає агреговані дані
- * (Перенесено з processFile з index.js)
  */
 async function processFile(file, regexes, defDir) {
   const fileReport = {
     searchFileNamesProccess: file,
     searchTxtYesNoProccess: "No",
     searchLineNumbersProccess: 0,
-    searchLineTextProccess: {}, // ключ – номер рядка, значення: { lineText, terms: {} }
-    searchEnteringFound: {}, // ключ – термін, значення – загальна кількість входжень
+    searchLineTextProccess: {},
+    searchEnteringFound: {},
     searchFileNumbersProccess: 0,
     searchEnteringNotFound: [],
   };
@@ -81,7 +80,6 @@ async function processFile(file, regexes, defDir) {
 
 /**
  * Генерує детальний звіт для report.txt
- * (Перенесено з generateDetailedReport з index.js)
  */
 function generateDetailedReport(
   searchDataProccess,
@@ -189,18 +187,17 @@ function printShortReport(searchDataProccess) {
  * Виконує пошук на основі переданих параметрів.
  */
 async function searchingTxt(searchQuery, method, caseSensitive, callback) {
-  // 1. Перевірка файлів (логіка з searchingTxt)
   if (!isDirectoryExists(defDir)) {
     console.log('Папка "def" не існує.');
     writeLog('Папка "def" не існує.');
-    return callback([]); // Повертаємо порожній результат
+    return callback([]);
   }
   const allFiles = fs.readdirSync(defDir);
   const rscFiles = allFiles.filter((file) => file.endsWith(".rsc"));
   if (rscFiles.length === 0) {
     console.log("Не знайдено жодного файлу з розширенням .rsc!");
     writeLog("Відсутні файли з розширенням .rsc");
-    return callback([]); // Повертаємо порожній результат
+    return callback([]);
   }
 
   // 2. Валідація вводу (логіка з searchingTxt)
@@ -209,10 +206,10 @@ async function searchingTxt(searchQuery, method, caseSensitive, callback) {
     writeLog(
       "Некоректний ввід: текст містить лише розділові знаки і/або пробіли"
     );
-    return callback([]); // Повертаємо порожній результат
+    return callback([]);
   }
 
-  // 3. Формування термінів (логіка з searchingTxt)
+  // 3. Формування термінів
   let terms = [];
   if (method === "1") {
     // "symbol"
@@ -242,14 +239,14 @@ async function searchingTxt(searchQuery, method, caseSensitive, callback) {
     }
   }
 
-  // 4. Формування Regex (логіка з searchingTxt)
+  // 4. Формування Regex
   let regexes = [];
   if (method === "1") {
     // "symbol"
     regexes = terms.map((term) => {
-      const flags = caseSensitive ? "g" : "gi"; // <-- ВИПРАВЛЕННЯ
+      const flags = caseSensitive ? "g" : "gi";
       const escapedTerm = escapeRegex(term);
-      return { term, regex: new RegExp(escapedTerm, flags) }; // <-- ВИПРАВЛЕННЯ
+      return { term, regex: new RegExp(escapedTerm, flags) };
     });
   } else {
     // "word"
@@ -265,7 +262,7 @@ async function searchingTxt(searchQuery, method, caseSensitive, callback) {
     });
   }
 
-  // 5. Виконання пошуку (логіка з startSearchProcessing)
+  // 5. Виконання пошуку
   // (Ми виконуємо "глибокий" пошук одразу)
   let searchDataProccess = [];
   let processComplited = 0;
@@ -285,7 +282,7 @@ async function searchingTxt(searchQuery, method, caseSensitive, callback) {
     }
   });
 
-  // 6. Визначення не знайдених термінів (логіка з startSearchProcessing)
+  // 6. Визначення не знайдених термінів
   searchDataProccess.forEach((fileReport) => {
     terms.forEach((term) => {
       if (!fileReport.searchEnteringFound[term]) {
@@ -294,7 +291,7 @@ async function searchingTxt(searchQuery, method, caseSensitive, callback) {
     });
   });
 
-  // 7. Запис звіту (логіка з startSearchProcessing)
+  // 7. Запис звіту
   const reportContent = generateDetailedReport(
     searchDataProccess,
     rscFiles,
@@ -302,30 +299,22 @@ async function searchingTxt(searchQuery, method, caseSensitive, callback) {
     caseSensitive,
     searchQuery
   );
-  writeReport(reportContent); // Використовуємо нашу модульну функцію
+  writeReport(reportContent);
 
-  // 8. Вивід в консоль (логіка з startSearchProcessing)
+  // 8. Вивід в консоль
   printShortReport(searchDataProccess);
 
   // 9. Передача результатів в index.js
   if (processComplited > 0) {
-    // Ми передаємо детальні результати (searchDataProccess) у callback
-    // `startSearchProcessing` (наступна функція) їх обробить
     callback(searchDataProccess);
   } else {
     console.log("Пошук завершено. Нічого не знайдено.");
     writeLog("Пошук завершено, нічого не знайдено.");
-    callback([]); // Повертаємо порожній масив, щоб index.js повернувся в меню
+    callback([]);
   }
 }
 
-/**
- * Адаптована функція startSearchProcessing (v2.0.0)
- * Тепер вона лише форматує результати для `replace`/`delete`
- * і запитує користувача про наступний крок.
- */
 function startSearchProcessing(searchResults, callback) {
-  // searchResults - це 'searchDataProccess'
   console.log("\nЗапуск обробки результатів пошуку...");
   writeLog("Обробка результатів пошуку розпочата");
 
@@ -335,7 +324,6 @@ function startSearchProcessing(searchResults, callback) {
     return [];
   }
 
-  // Створюємо спрощений масив, який очікує `index.js` для `replace`
   let processedResults = [];
   searchResults.forEach((fileReport) => {
     if (fileReport.searchTxtYesNoProccess === "Yes") {
@@ -351,13 +339,10 @@ function startSearchProcessing(searchResults, callback) {
     }
   });
 
-  // Запит наступної дії (логіка з startSearchProcessing)
   getUserInput("Продовжити (заміна) - 1, нове меню - 2\n> ", (answer) => {
     if (answer === "1") {
-      // Повертаємо відформатовані дані
       callback(processedResults);
     } else {
-      // Повертаємо порожній масив, щоб `index.js` повернувся в меню
       callback([]);
     }
   });

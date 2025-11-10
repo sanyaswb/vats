@@ -32,13 +32,11 @@ function isValidSearchInput(input) {
   return input.trim().length > 0;
 }
 
-// --- ВИПРАВЛЕНО ---
 // Перевірка, чи є знайдені результати пошуку
 function hasSearchResults(searchResults) {
-  // **ЗМІНА:** Тепер ми перевіряємо, що це масив і його довжина більша за 0.
+  // перевіряємо, що це масив і його довжина більша за 0.
   return Array.isArray(searchResults) && searchResults.length > 0;
 }
-// ------------------
 
 // Перевірка, чи введений метод пошуку є допустимим (1 або 2)
 function isValidSearchMethod(choice) {

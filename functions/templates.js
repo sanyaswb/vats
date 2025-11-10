@@ -36,7 +36,6 @@ function createTemplate(callback) {
       console.error(`Помилка запису у template.txt: ${err.message}`);
       writeLog(`Помилка запису у template.txt: ${err.message}`);
     }
-    // Повертаємось до вибору шаблонів
     choiceTemplate(callback);
   });
 }
@@ -54,16 +53,14 @@ function choiceTemplate(callback) {
       fs.readFileSync(templatePath, "utf8").trim() === ""
     ) {
       console.log("Немає доступних шаблонів.");
-      // Пропонуємо створити перший шаблон
       getUserInput("Створити новий шаблон? (1 - Так, 2 - Ні)", (choice) => {
         if (choice === "1") {
-          // Після створення, ми знову запускаємо вибір
           createTemplate(() => choiceTemplate(callback));
         } else {
-          callback(null); // Користувач відмовився, повертаємо null
+          callback(null);
         }
       });
-      return; // Зупиняємо виконання тут
+      return;
     }
     templates = fs
       .readFileSync(templatePath, "utf8")
@@ -72,7 +69,7 @@ function choiceTemplate(callback) {
   } catch (err) {
     console.error(`Помилка читання template.txt: ${err.message}`);
     writeLog(`Помилка читання template.txt: ${err.message}`);
-    return callback(null); // Повертаємо null у разі помилки
+    return callback(null);
   }
 
   templates.forEach((template, index) =>
@@ -91,17 +88,14 @@ function choiceTemplate(callback) {
       return choiceTemplate(callback);
     }
 
-    const chosenLine = templates[choiceIndex]; // напр., "clientXXX, o100_XXX"
-    const parts = chosenLine.split(",").map((p) => p.trim()); // напр., ["clientXXX", "o100_XXX"]
-    const rules = []; // Тут ми збережемо наші правила { findRegex, replaceString }
+    const chosenLine = templates[choiceIndex];
+    const parts = chosenLine.split(",").map((p) => p.trim());
+    const rules = [];
 
-    // Нам потрібен асинхронний цикл для опитування користувача
-    // Ми робимо це через рекурсивну функцію
     function askForPart(index) {
       if (index >= parts.length) {
-        // Ми опитали всі частини, завершуємо.
         writeLog(`Згенеровано ${rules.length} правил із шаблону.`);
-        callback(rules); // Повертаємо готовий масив правил
+        callback(rules);
         return;
       }
 
@@ -117,30 +111,23 @@ function choiceTemplate(callback) {
         marker = '""';
         prefix = part.replace('""', "");
       } else {
-        // Немає маркера, це невалідний шаблон
         console.log(
           `Помилка: Частина шаблону "${part}" не містить маркера (XXX або "").`
         );
-        // Переходимо до наступної частини
         return askForPart(index + 1);
       }
 
       // Запитуємо у користувача нове значення
       getUserInput(`${part}: > `, (newValue) => {
-        // Генеруємо правило (як у вашому прикладі з password=)
-        // (prefix)(anything_not_a_space_or_comma)
         const findRegex = new RegExp(`(${escapeRegex(prefix)})[^ \n\r,]+`, "g");
-        // Замінюємо на: (Group 1: префікс) + (нове значення)
         const replaceString = `$1${newValue}`;
 
         rules.push({ findRegex, replaceString });
 
-        // Асинхронно запитуємо наступну частину
         askForPart(index + 1);
       });
     }
 
-    // Запускаємо цикл з першого елемента (індекс 0)
     askForPart(0);
   });
 }

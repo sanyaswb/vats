@@ -1,6 +1,16 @@
 // configJs.js
 const path = require("path");
 
+// --- АВТОМАТИЧНА ГЕНЕРАЦІЯ КАРТИ ---
+// Ми створюємо її тут, щоб не засмічувати export
+const ipMap = {};
+for (let i = 1; i <= 256; i++) {
+  const ipSuffix = 256 - i;
+  ipMap[String(i)] = `192.168.${ipSuffix}`;
+}
+// console.table(ipMap);
+// ------------------------------------
+
 module.exports = {
   rootDir: __dirname, // коренева папка проекту
   documentsDir: path.join(__dirname, "data"),
@@ -35,4 +45,9 @@ module.exports = {
   partialChangeThreshold: 1,
 
   devCli: true,
+  // ======================================================
+  // НОВА КАРТА IP-АДРЕС (згенерована)
+  // ======================================================
+  // Карта містить 256 записів, від "1" до "256"
+  ipMapping: ipMap,
 };

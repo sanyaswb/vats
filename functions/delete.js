@@ -3,10 +3,6 @@ const path = require("path");
 const { writeReport, writeLog } = require("./report");
 const { defDir, documentsDir } = require("../config");
 
-// ======================================================
-// 1. ДОПОМІЖНІ ФУНКЦІЇ (з index.js)
-// ======================================================
-
 /**
  * Екранує спеціальні символи Regex
  */
@@ -24,10 +20,10 @@ function generateDetailedDeletionReport(
   caseSensitive,
   searchQuery
 ) {
-  let reportContent = "\n==== Звіт процесу обробки видалення ===\n\n"; // <-- Змінено
+  let reportContent = "\n==== Звіт процесу обробки видалення ===\n\n";
   reportContent += `Метод видалення: ${
     method === "1" ? "Пошук символів" : "Пошук слів"
-  }\n`; // <-- Змінено
+  }\n`;
   reportContent += `caseSensitive: ${
     caseSensitive ? "з урахуванням" : "без урахування"
   }\n`;
@@ -40,13 +36,13 @@ function generateDetailedDeletionReport(
 
   replacementDataProccess.forEach((entry) => {
     reportContent += `Файл: ${entry.replacementFileNamesProccess}\n`;
-    reportContent += `  Текст видалено: ${entry.replacementTxtYesNoProccess}\n`; // <-- Змінено
+    reportContent += `  Текст видалено: ${entry.replacementTxtYesNoProccess}\n`;
     reportContent += `  Кількість рядків: ${entry.replacementLineNumbersProccess}\n`;
     if (entry.replacementTxtYesNoProccess === "Yes") {
       const foundLineNumbers = Object.keys(
         entry.replacementLineTextProccess
       ).sort((a, b) => a - b);
-      reportContent += `  Знайдено видалення в рядках (${foundLineNumbers.length}):\n`; // <-- Змінено
+      reportContent += `  Знайдено видалення в рядках (${foundLineNumbers.length}):\n`;
       foundLineNumbers.forEach((lineNum) => {
         let termInfo = [];
         for (let term in entry.replacementLineTextProccess[lineNum].terms) {
@@ -55,24 +51,24 @@ function generateDetailedDeletionReport(
           );
         }
         reportContent += `    Рядок ${lineNum}:\n`;
-        reportContent += `      До видалення: ${entry.replacementLineTextProccess[lineNum].lineTextBefore}\n`; // <-- Змінено
-        reportContent += `      Після видалення: ${entry.replacementLineTextProccess[lineNum].lineTextAfter}\n`; // <-- Змінено
+        reportContent += `      До видалення: ${entry.replacementLineTextProccess[lineNum].lineTextBefore}\n`;
+        reportContent += `      Після видалення: ${entry.replacementLineTextProccess[lineNum].lineTextAfter}\n`;
         reportContent += `      (кількість видалених входжень: ${termInfo.join(
           ", "
-        )})\n`; // <-- Змінено
+        )})\n`;
       });
-      reportContent += `  Загальна кількість видалень: ${entry.replacementFileNumbersProccess}\n`; // <-- Змінено
-      reportContent += `  Видалені входження по термінах:\n`; // <-- Змінено
+      reportContent += `  Загальна кількість видалень: ${entry.replacementFileNumbersProccess}\n`;
+      reportContent += `  Видалені входження по термінах:\n`;
       for (let term in entry.replacementEnteringFound) {
         reportContent += `    ${term} -> (кількість: ${entry.replacementEnteringFound[term]})\n`;
       }
       if (entry.replacementEnteringNotFound.length > 0) {
         reportContent += `  Не видалено наступні терміни: ${entry.replacementEnteringNotFound.join(
           ", "
-        )}\n`; // <-- Змінено
+        )}\n`;
       }
     } else {
-      reportContent += `  У файлі не знайдено жодного для видалення.\n`; // <-- Змінено
+      reportContent += `  У файлі не знайдено жодного для видалення.\n`;
     }
     reportContent += "\n";
   });
@@ -83,17 +79,17 @@ function generateDetailedDeletionReport(
  * Виводить короткий звіт після видалення в консоль
  */
 function printShortDeletionReport(replacementDataProccess) {
-  console.log("\nПроцес обробки видалення пройшов успішно!"); // <-- Змінено
-  console.log("Процес обробки видалення записано в файл: report.txt!\n"); // <-- Змінено
+  console.log("\nПроцес обробки видалення пройшов успішно!");
+  console.log("Процес обробки видалення записано в файл: report.txt!\n");
 
   replacementDataProccess.forEach((entry) => {
     if (entry.replacementTxtYesNoProccess === "Yes") {
       console.log(
         `У файлі ${entry.replacementFileNamesProccess} видалено наступні слова:`
-      ); // <-- Змінено
+      );
       console.log(
         `Загальна кількість видалень: (${entry.replacementFileNumbersProccess})`
-      ); // <-- Змінено
+      );
       for (let term in entry.replacementEnteringFound) {
         console.log(
           `${term} (кількість: ${entry.replacementEnteringFound[term]})`
@@ -103,7 +99,7 @@ function printShortDeletionReport(replacementDataProccess) {
     } else {
       console.log(
         `У файлі ${entry.replacementFileNamesProccess} не знайдено жодного для видалення!`
-      ); // <-- Змінено
+      );
       console.log("");
     }
   });
@@ -120,13 +116,11 @@ function printShortDeletionReport(replacementDataProccess) {
  */
 
 async function deleteText(searchQuery, method, caseSensitive, callback) {
-  // 0. Переконуємось, що папка /data існує
   if (!fs.existsSync(documentsDir)) {
     fs.mkdirSync(documentsDir, { recursive: true });
     writeLog(`Створено папку /data: ${documentsDir}`);
   }
 
-  // 1. Парсимо пошукові терміни
   let searchTerms = [];
   if (method === "1") {
     // "symbol"
@@ -158,8 +152,8 @@ async function deleteText(searchQuery, method, caseSensitive, callback) {
   // Обробка кожного файлу
   for (let file of rscFiles) {
     // **ЗМІНА:** Визначаємо два шляхи
-    const sourcePath = path.join(defDir, file); // <-- Джерело
-    const destPath = path.join(documentsDir, file); // <-- Призначення
+    const sourcePath = path.join(defDir, file);
+    const destPath = path.join(documentsDir, file);
 
     let fileReport = {
       replacementFileNamesProccess: file,
@@ -172,7 +166,6 @@ async function deleteText(searchQuery, method, caseSensitive, callback) {
     };
 
     try {
-      // **ЗМІНА:** Читаємо з sourcePath
       let content = fs.readFileSync(sourcePath, "utf8");
       let lines = content.split(/\r?\n/);
       fileReport.replacementLineNumbersProccess = lines.length;
@@ -185,12 +178,12 @@ async function deleteText(searchQuery, method, caseSensitive, callback) {
 
         for (let j = 0; j < count; j++) {
           let searchTerm = searchTerms[j];
-          let replacement = replacementTerms[j]; // Тут буде ""
+          let replacement = replacementTerms[j];
           let regex;
           if (method === "1") {
             // "symbol"
-            const flags = caseSensitive ? "g" : "gi"; // <-- ДОДАЙТЕ ЦЕ
-            regex = new RegExp(escapeRegex(searchTerm), flags); // <-- ЗМІНІТЬ ЦЕ
+            const flags = caseSensitive ? "g" : "gi";
+            regex = new RegExp(escapeRegex(searchTerm), flags);
           } else {
             const flags = caseSensitive ? "g" : "gi";
             regex = new RegExp(
@@ -202,9 +195,9 @@ async function deleteText(searchQuery, method, caseSensitive, callback) {
           if (matches) {
             let countMatches = matches.length;
             if (method === "1") {
-              newLine = newLine.replace(regex, ""); // <-- ВИПРАВЛЕННЯ (Без $1)
+              newLine = newLine.replace(regex, "");
             } else {
-              newLine = newLine.replace(regex, "$1"); // <-- (З $1)
+              newLine = newLine.replace(regex, "$1");
             }
             lineReplacementInfo[searchTerm] =
               (lineReplacementInfo[searchTerm] || 0) + countMatches;
@@ -225,16 +218,13 @@ async function deleteText(searchQuery, method, caseSensitive, callback) {
         lines[i] = newLine;
       }
 
-      // **ЗМІНА:** Логіка запису
       if (fileModified) {
-        // Пишемо у /data
         fs.writeFileSync(destPath, lines.join("\n"), "utf8");
         fileReport.replacementTxtYesNoProccess = "Yes";
         replacementProcessComplited++;
         console.log(`Файл ${file} створено у /data (текст видалено)!`);
         writeLog(`Файл ${file} створено у /data (текст видалено)!`);
       } else {
-        // Копіюємо оригінал у /data, якщо змін не було
         fs.copyFileSync(sourcePath, destPath);
         writeLog(`Файл ${file} скопійовано у /data (без змін).`);
       }
@@ -263,8 +253,6 @@ async function deleteText(searchQuery, method, caseSensitive, callback) {
   writeReport(reportContent);
   printShortDeletionReport(replacementDataProccess);
   writeLog("Процес обробки видалення пройшов успішно, дані записано в звіт.");
-
-  // 5. Повернення до головного меню
   callback();
 }
 

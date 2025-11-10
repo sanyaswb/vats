@@ -3,7 +3,7 @@ const path = require("path");
 const { writeReport, writeLog } = require("./report");
 const { isFileExists, isDirectoryExists } = require("./check");
 
-// **ЗМІНА:** Імпортуємо шляхи з config.js
+// Імпортуємо шляхи з config.js
 const { documentsDir, backupDir } = require("../config");
 
 // Функція копіювання файлів
@@ -11,7 +11,7 @@ function copyFile(fileName, destinationFolder) {
   console.log("\nЗапуск процесу копіювання файлів...");
   writeLog(`Копіювання файлу ${fileName} у папку ${destinationFolder}`);
 
-  // **ЗМІНА:** Використовуємо documentsDir
+  // Використовуємо documentsDir
   const sourcePath = path.join(documentsDir, fileName);
   const destinationPath = path.join(documentsDir, destinationFolder, fileName);
 
@@ -21,7 +21,7 @@ function copyFile(fileName, destinationFolder) {
     return;
   }
 
-  // **ЗМІНА:** Використовуємо documentsDir
+  // Використовуємо documentsDir
   fs.mkdirSync(path.join(documentsDir, destinationFolder), { recursive: true });
   fs.copyFileSync(sourcePath, destinationPath);
 
@@ -34,7 +34,7 @@ function renameClient(oldName, newName) {
   console.log("\nЗапуск процесу перейменування файлу...");
   writeLog(`Перейменування файлу ${oldName} -> ${newName}`);
 
-  // **ЗМІНА:** Використовуємо documentsDir
+  // Використовуємо documentsDir
   const oldPath = path.join(documentsDir, oldName);
   const newPath = path.join(documentsDir, newName);
 
@@ -54,28 +54,28 @@ function resetFiles() {
   console.log("\nЗапуск процесу скидання файлів...");
   writeLog("Розпочато скидання файлів (/data)");
 
-  // **ЗМІНА:** Використовуємо backupDir
+  // Використовуємо backupDir
   if (!isDirectoryExists(backupDir)) {
     console.log("Папка /backup відсутня! Неможливо скинути файли.");
     writeLog("Помилка: папка /backup відсутня");
     return;
   }
 
-  // **ЗМІНА:** Переконуємось, що /data існує
+  // Переконуємось, що /data існує
   if (!isDirectoryExists(documentsDir)) {
     console.log("Папка /data ще не створена. Скидання не потрібне.");
     writeLog("Папка /data не існує, скидання не потрібне.");
     return;
   }
 
-  // **ЗМІНА:** Чистимо /data (documentsDir)
+  // Чистимо /data (documentsDir)
   fs.readdirSync(documentsDir).forEach((file) => {
     if (file.endsWith(".rsc")) {
       fs.unlinkSync(path.join(documentsDir, file));
     }
   });
 
-  // **ЗМІНА:** Копіюємо з /backup (backupDir) -> /data (documentsDir)
+  // Копіюємо з /backup (backupDir) -> /data (documentsDir)
   fs.readdirSync(backupDir).forEach((file) => {
     if (file.endsWith(".rsc")) {
       fs.copyFileSync(
