@@ -1,3 +1,4 @@
 clientXXX, o100_XXX, 192.168.XXX
 password=""
-
+passphrase=""
+export-passphrase=""
