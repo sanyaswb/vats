@@ -218,7 +218,9 @@ async function textReplacement(
           let replacement = replacementTerms[j];
           let regex;
           if (method === "1") {
-            regex = new RegExp(escapeRegex(searchTerm), "g");
+            // "symbol"
+            const flags = caseSensitive ? "g" : "gi"; // <-- ДОДАЙТЕ ЦЕ
+            regex = new RegExp(escapeRegex(searchTerm), flags); // <-- ЗМІНІТЬ ЦЕ
           } else {
             const flags = caseSensitive ? "g" : "gi";
             regex = new RegExp(
@@ -229,7 +231,11 @@ async function textReplacement(
           let matches = newLine.match(regex);
           if (matches) {
             let countMatches = matches.length;
-            newLine = newLine.replace(regex, `$1${replacement}`);
+            if (method === "1") {
+              newLine = newLine.replace(regex, replacement); // Проста заміна для символів
+            } else {
+              newLine = newLine.replace(regex, `$1${replacement}`); // Заміна зі збереженням $1 для слів
+            }
             lineReplacementInfo[searchTerm] =
               (lineReplacementInfo[searchTerm] || 0) + countMatches;
             fileReport.replacementFileNumbersProccess += countMatches;

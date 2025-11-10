@@ -247,8 +247,9 @@ async function searchingTxt(searchQuery, method, caseSensitive, callback) {
   if (method === "1") {
     // "symbol"
     regexes = terms.map((term) => {
+      const flags = caseSensitive ? "g" : "gi"; // <-- ВИПРАВЛЕННЯ
       const escapedTerm = escapeRegex(term);
-      return { term, regex: new RegExp(escapedTerm, "g") };
+      return { term, regex: new RegExp(escapedTerm, flags) }; // <-- ВИПРАВЛЕННЯ
     });
   } else {
     // "word"

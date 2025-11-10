@@ -188,7 +188,9 @@ async function deleteText(searchQuery, method, caseSensitive, callback) {
           let replacement = replacementTerms[j]; // Тут буде ""
           let regex;
           if (method === "1") {
-            regex = new RegExp(escapeRegex(searchTerm), "g");
+            // "symbol"
+            const flags = caseSensitive ? "g" : "gi"; // <-- ДОДАЙТЕ ЦЕ
+            regex = new RegExp(escapeRegex(searchTerm), flags); // <-- ЗМІНІТЬ ЦЕ
           } else {
             const flags = caseSensitive ? "g" : "gi";
             regex = new RegExp(
@@ -199,7 +201,11 @@ async function deleteText(searchQuery, method, caseSensitive, callback) {
           let matches = newLine.match(regex);
           if (matches) {
             let countMatches = matches.length;
-            newLine = newLine.replace(regex, `$1${replacement}`);
+            if (method === "1") {
+              newLine = newLine.replace(regex, ""); // <-- ВИПРАВЛЕННЯ (Без $1)
+            } else {
+              newLine = newLine.replace(regex, "$1"); // <-- (З $1)
+            }
             lineReplacementInfo[searchTerm] =
               (lineReplacementInfo[searchTerm] || 0) + countMatches;
             fileReport.replacementFileNumbersProccess += countMatches;
