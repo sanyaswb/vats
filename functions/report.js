@@ -1,8 +1,12 @@
 const fs = require("fs");
 const path = require("path");
+const config = require("../config");
 
 const logPath = path.join(__dirname, "../logs/log.json");
 const reportPath = path.join(__dirname, "../logs/report.txt");
+
+// Читаємо ліміт з конфігу
+const LOG_LIMIT = config.logLimit || 250;
 
 function writeLog(entry) {
   let logs = [];
@@ -20,6 +24,11 @@ function writeLog(entry) {
   } catch (e) {
     console.error(`Помилка читання або парсингу log.json: ${e.message}`);
     logs = [];
+  }
+
+  // LOG_LIMIT з config.js
+  while (logs.length >= LOG_LIMIT) {
+    logs.shift();
   }
 
   logs.push({ timestamp: new Date().toISOString(), entry });

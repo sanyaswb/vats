@@ -19,17 +19,20 @@ module.exports = {
   backupDir: path.join(__dirname, "backup"),
   devLogsDir: path.join(__dirname, "logs", "devLogs"),
   devReportPath: path.join(__dirname, "logs", "devLogs", "devReport.txt"),
-  reportPaths: [__dirname, path.join(__dirname, "functions")], // Параметри моніторингу
+  reportPaths: [__dirname, path.join(__dirname, "functions")],
+
+  // ліміт логів (не строк);
+  logLimit: 250,
 
   watchOptions: {
     persistent: true,
     recursive: true,
-  }, // Початкові версійні значення
+  },
 
   version: {
-    X1: "v0", // задається вручну
-    X2: 0, // автоматично підраховується (кількість функцій)
-    X3: 0, // збільшується при кожній зміні
+    X1: "v0",
+    X2: 0,
+    X3: 0,
   },
 
   loriant: "putinHuilo", // Нові параметри для логування
