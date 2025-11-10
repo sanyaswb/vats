@@ -18,4 +18,5 @@ cypress/videos
 reports
 
 # Engine files
-logs
+log.json
+report.txt
